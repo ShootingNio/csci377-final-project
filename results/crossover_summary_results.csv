@@ -1,0 +1,15 @@
+Algorithm,Input Size,Input Type,Median Time (us),Median Comparisons,Median Data Movements,Trials,All Correct
+"Insertion Sort",10,random,0.3,29,32,5,Yes
+"Insertion Sort",20,random,0.5,125,130,5,Yes
+"Insertion Sort",50,random,2.1,719,724,5,Yes
+"Insertion Sort",75,random,3.9,1474,1479,5,Yes
+"Insertion Sort",150,random,12.6,5667,5672,5,Yes
+"Insertion Sort",250,random,33.5,15767,15775,5,Yes
+"Insertion Sort",350,random,64.1,30856,30864,5,Yes
+"Merge Sort",10,random,0.9,23,68,5,Yes
+"Merge Sort",20,random,1.7,63,176,5,Yes
+"Merge Sort",50,random,4.5,225,572,5,Yes
+"Merge Sort",75,random,6.8,374,944,5,Yes
+"Merge Sort",150,random,13.8,900,2188,5,Yes
+"Merge Sort",250,random,27,1684,3988,5,Yes
+"Merge Sort",350,random,40.4,2521,5976,5,Yes

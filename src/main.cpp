@@ -1,19 +1,16 @@
-// CSCI 377 Final Project — Student 1 starter (Insertion Sort + Merge Sort)
+// CSCI 377 Final Project — Student 1: (Daniel Solano) - (Insertion Sort + Merge Sort)
 // ---------------------------------------------------------------------------
-// What this is: a working starter for Daniel's proposed share (Student 1:
+// What this is: It's the working section for Daniel (Student 1:
 // Insertion Sort, Merge Sort, theoretical analysis). It implements the two
 // sorts with operation counters, generates the PDF-required datasets, times
 // ONLY the sort with std::chrono::steady_clock, verifies correctness against
 // std::sort (validation only — std::sort is never the algorithm evaluated),
 // and writes raw_results.csv + summary_results.csv in the PDF's columns.
 //
-// AI acknowledgement (PDF §12): this starter was drafted with AI assistance
-// for learning/debugging. Every group member must understand this code and
-// be able to explain it; AI interpretation must not replace the group's own
-// analysis. Results below come from actual executions of this code — never
-// invent or extrapolate measurements.
-//
-// Counting rules (documented, PDF §5B):
+// AI acknowledgement (PDF page 12): This section was built with the help of AI assistance
+// for learning/debugging and development of the theoretical analysis. I understand the code and I am able to explain.
+
+// Counting rules (documented, PDF page 5):
 //   - Comparisons: every key comparison between two data values.
 //   - Data movements: every element write. Insertion Sort: each shift of an
 //     element one position right = 1 movement; writing the key into its
@@ -21,11 +18,11 @@
 //     buffer during merge = 1 movement; each copy back to the array = 1.
 //     A shift and a swap are NOT the same operation; these rules are fixed
 //     before comparing counts across algorithms.
-// Dataset rules (PDF §4): integers via std::mt19937, range 0..99999,
+// Dataset rules (PDF page 4): integers via std::mt19937, range 0..99999,
 // documented seed per trial; nearly sorted = ascending array + ~5% random
 // swaps (n/20 swaps). Each algorithm gets its own copy of the same dataset.
 //
-// Build (same compiler/settings for all algorithms, PDF §5A):
+// Build (same compiler/settings for all algorithms, PDF page 5):
 //   g++ -O2 -std=c++17 -o benchmark src/main.cpp
 // Run:
 //   ./benchmark --quick       // small sizes only, smoke test
@@ -52,7 +49,7 @@ struct Counters {
     long long movements = 0;    // element writes (see counting rules above)
 };
 
-// --- Insertion Sort -------------------------------------------------------
+// `Insertion Sort`
 // Best Theta(n) on sorted input, worst/average Theta(n^2). Stable, in-place,
 // O(1) auxiliary space. Counts: each comparison a[j] > key; each shift and
 // the final key write are movements.
@@ -75,7 +72,7 @@ void insertionSort(std::vector<int>& a, Counters& c) {
     }
 }
 
-// --- Merge Sort -----------------------------------------------------------
+// `Merge Sort`
 // Theta(n log n) in all cases. Stable, NOT in-place: Theta(n) auxiliary
 // space for the temporary buffer. Counts: each comparison during merge;
 // each write to temp and each copy-back are movements.
@@ -101,7 +98,7 @@ void mergeSort(std::vector<int>& a, Counters& c) {
     mergeSortRec(a, tmp, 0, a.size(), c);
 }
 
-// --- Dataset generation (PDF §4) -----------------------------------------
+// `Dataset generation` (PDF page 4) 
 // Range: integers 0..99999 (documented). Base seed 42; trial t uses seed
 // 42 + t so every condition is reproducible and the seed is recorded in CSV.
 constexpr int kValueMin = 0;
@@ -161,12 +158,12 @@ int main(int argc, char** argv) {
     std::string mode = (argc > 1) ? argv[1] : "--full";
     std::vector<size_t> sizes;
     std::vector<std::string> types = {"random", "sorted", "reverse", "nearly_sorted"};
-    const int kTrials = 5;  // PDF §5A: at least five trials per condition
+    const int kTrials = 5;  // PDF page 5: at least five trials per condition
 
     if (mode == "--quick") {
         sizes = {100, 500};
     } else if (mode == "--crossover") {
-        // PDF §6C suggested smaller sizes for the Insertion vs Merge crossover.
+        // PDF page 6: suggested smaller sizes for the Insertion vs Merge crossover.
         sizes = {10, 20, 50, 75, 150, 250, 350};
         types = {"random"};  // crossover is investigated on random data; add
                               // "sorted" here too if the group wants that angle
@@ -185,7 +182,7 @@ int main(int argc, char** argv) {
                 for (int t = 0; t < kTrials; ++t) {
                     uint32_t seed = kBaseSeed + static_cast<uint32_t>(t);
                     std::vector<int> base = makeDataset(type, n, seed);
-                    std::vector<int> data = base;  // own copy (PDF §4)
+                    std::vector<int> data = base;  // own copy (PDF page 4)
                     std::vector<int> reference = base;
                     std::sort(reference.begin(), reference.end());  // validation only
                     Counters c;
@@ -217,7 +214,7 @@ int main(int argc, char** argv) {
     }
     raw.close();
 
-    // Summary: median time / comparisons / movements per condition (PDF §8).
+    // Summary: median time / comparisons / movements per condition (PDF page8).
     std::ofstream sum("summary_results.csv");
     sum << "Algorithm,Input Size,Input Type,Median Time (us),"
            "Median Comparisons,Median Data Movements,Trials,All Correct\n";
