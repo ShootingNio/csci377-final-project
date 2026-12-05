@@ -16,7 +16,7 @@ with this same folder structure. GitHub is only for collaborating.
 - `presentation/` — the 7–10 minute presentation
 - `contributions/` — the contribution statement
 
-## Division of work (to confirm as a group)
+## Division of work
 
 - **Student 1:** Insertion Sort + Merge Sort, theoretical analysis
 - **Student 2:** Quick Sort + Heap Sort, correctness verification
