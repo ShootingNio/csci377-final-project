@@ -1,11 +1,3 @@
-# CSCI 377 Final Project — Sorting Algorithms
-
-Group final project: implementation and experimental analysis of four sorting
-algorithms in **C++** — Insertion Sort, Merge Sort, Quick Sort, Heap Sort.
-
-**Deadline: Sunday, December 6, 2026 at midnight.**
-Final submission is a ZIP on Brightspace (`CSCI377_FinalProject_GroupXX.zip`)
-with this same folder structure. GitHub is only for collaborating.
 
 ## Structure
 
