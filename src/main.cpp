@@ -1,26 +1,28 @@
-// CSCI 377 Final Project — Student 1 (Daniel Solano): Insertion Sort + Merge Sort
+// CSCI 377 Final Project - Sorting Algorithms Benchmark
+// Student 1 (Daniel Solano): Insertion Sort + Merge Sort
+// Student 2 (Zarif Ahsan): Quick Sort + Heap Sort
 // ---------------------------------------------------------------------------
-// Implements Insertion Sort and Merge Sort with operation counters.
+// Implements all four sorting algorithms with operation counters. 
 // Generates the required datasets, times ONLY the sort with
 // std::chrono::steady_clock, verifies correctness against std::sort
 // (validation only — never the algorithm evaluated), and writes
 // raw_results.csv + summary_results.csv in the PDF's columns.
-//
+
 // AI acknowledgement (PDF page 12): built with AI assistance for
 // learning concepts and theory and debugging code. I understand this code
 // and can explain it.
-//
+
 // Counting rules (PDF §5B):
 //   Comparisons: every key comparison between two data values.
 //   Data movements: every element write. Insertion: each shift right = 1,
 //   writing the key into its slot = 1. Merge: each write to the temp
 //   buffer = 1, each copy back = 1. A shift is not a swap; these rules
 //   are fixed before comparing counts across algorithms.
-//
+
 // Dataset rules (PDF §4): std::mt19937, integers 0..99999, seed recorded
 // per trial; nearly sorted = ascending + ~5% random swaps (n/20). Each
 // algorithm gets its own copy of the same dataset.
-//
+
 // Build: g++ -O2 -std=c++17 -o benchmark src/main.cpp
 // Run:   ./benchmark --quick | --full | --crossover
 // Output: raw_results.csv + summary_results.csv (move into results/)
