@@ -35,6 +35,10 @@
 #include <random>
 #include <string>
 #include <vector>
+#include <functional>
+#include <limits>
+#include <utility>
+
 
 using Clock = std::chrono::steady_clock;
 
@@ -92,6 +96,112 @@ void mergeSort(std::vector<int>& a, Counters& c) {
     mergeSortRec(a, tmp, 0, a.size(), c);
 }
 
+inline void countedSwap(int& x, int& y, Counters& c) {
+    int tmp = x;
+    x = y;
+    y = tmp;
+    c.movements += 2;  // 2 array writes (matches Student 1's element-write rule)
+}
+
+// `Quick Sort`
+// Expected/best Theta(n log n), worst Theta(n^2) on adversarial inputs.
+// NOT stable, in-place, O(log n) worst-case auxiliary stack space via
+// tail-recursion elimination. Uses median-of-three pivot + Hoare partitioning
+// to prevent O(n^2) degradation on sorted and reverse-sorted inputs.
+size_t hoarePartition(std::vector<int>& a, size_t lo, size_t hi, Counters& c) {
+    size_t mid = lo + (hi - lo) / 2;
+
+    ++c.comparisons;
+    if (a[mid] < a[lo]) countedSwap(a[lo], a[mid], c);
+    ++c.comparisons;
+    if (a[hi] < a[lo]) countedSwap(a[lo], a[hi], c);
+    ++c.comparisons;
+    if (a[hi] < a[mid]) countedSwap(a[mid], a[hi], c);
+
+    int pivot = a[mid];
+    size_t i = lo;
+    size_t j = hi;
+
+    while (true) {
+        while (true) {
+            ++c.comparisons;
+            if (!(a[i] < pivot)) break;
+            ++i;
+        }
+        while (true) {
+            ++c.comparisons;
+            if (!(a[j] > pivot)) break;
+            --j;
+        }
+        if (i >= j) return j;
+        countedSwap(a[i], a[j], c);
+        ++i;
+        --j;
+    }
+}
+
+void quickSortRec(std::vector<int>& a, size_t lo, size_t hi, Counters& c) {
+    while (lo < hi) {
+        if (hi - lo == 1) {
+            ++c.comparisons;
+            if (a[hi] < a[lo]) countedSwap(a[lo], a[hi], c);
+            return;
+        }
+        size_t p = hoarePartition(a, lo, hi, c);
+        size_t leftSize = p - lo + 1;
+        size_t rightSize = hi - p;
+        if (leftSize < rightSize) {
+            quickSortRec(a, lo, p, c);
+            lo = p + 1;
+        } else {
+            quickSortRec(a, p + 1, hi, c);
+            hi = p;
+        }
+    }
+}
+
+void quickSort(std::vector<int>& a, Counters& c) {
+    if (a.size() < 2) return;
+    quickSortRec(a, 0, a.size() - 1, c);
+}
+
+// `Heap Sort`
+// Theta(n log n) in best, average, and worst cases. NOT stable, strictly
+// in-place, O(1) auxiliary space via iterative siftDown.
+void siftDown(std::vector<int>& a, size_t heapSize, size_t root, Counters& c) {
+    while (true) {
+        size_t largest = root;
+        size_t left = 2 * root + 1;
+        size_t right = 2 * root + 2;
+
+        if (left < heapSize) {
+            ++c.comparisons;
+            if (a[left] > a[largest]) largest = left;
+        }
+        if (right < heapSize) {
+            ++c.comparisons;
+            if (a[right] > a[largest]) largest = right;
+        }
+        if (largest == root) break;
+
+        countedSwap(a[root], a[largest], c);
+        root = largest;
+    }
+}
+
+void heapSort(std::vector<int>& a, Counters& c) {
+    size_t n = a.size();
+    if (n < 2) return;
+    for (size_t i = n / 2; i-- > 0;) {
+        siftDown(a, n, i, c);
+    }
+    for (size_t end = n - 1; end > 0; --end) {
+        countedSwap(a[0], a[end], c);
+        siftDown(a, end, 0, c);
+    }
+}
+
+
 // `Dataset generation` (PDF page 4) 
 // Range: integers 0..99999 (documented). Base seed 42; trial t uses seed
 // 42 + t so every condition is reproducible and the seed is recorded in CSV.
@@ -126,6 +236,75 @@ bool isSortedAsc(const std::vector<int>& a) {
         if (a[i - 1] > a[i]) return false;
     return true;
 }
+
+bool verifyResult(const std::vector<int>& data,
+                  const std::vector<int>& reference,
+                  std::string& errorMsg) {
+    if (data.size() != reference.size()) {
+        errorMsg = "size mismatch";
+        return false;
+    }
+    if (!isSortedAsc(data)) {
+        errorMsg = "not sorted ascending";
+        return false;
+    }
+    if (data != reference) {
+        errorMsg = "elements modified or lost";
+        return false;
+    }
+    errorMsg.clear();
+    return true;
+}
+
+bool runVerificationTests() {
+    const std::vector<std::pair<std::string, std::vector<int>>> cases = {
+        {"empty", {}},
+        {"single", {42}},
+        {"two_sorted", {1, 2}},
+        {"two_reverse", {2, 1}},
+        {"all_equal", std::vector<int>(500, 7)},
+        {"duplicates", {5, 5, 1, 5, 9, 5, 5, 0, 5, 5}},
+        {"extreme_ints", {std::numeric_limits<int>::max(), 0, -1,
+                          std::numeric_limits<int>::min(), 1,
+                          std::numeric_limits<int>::min(),
+                          std::numeric_limits<int>::max()}},
+        {"small_reverse", {10, 9, 8, 7, 6, 5, 4, 3, 2, 1}}
+    };
+
+    for (const auto& [name, input] : cases) {
+        std::vector<int> ref = input;
+        std::sort(ref.begin(), ref.end());
+
+        for (const std::string& algo :
+             {"Insertion Sort", "Merge Sort", "Quick Sort", "Heap Sort"}) {
+            std::vector<int> data = input;
+            Counters c;
+            if (algo == "Insertion Sort")      insertionSort(data, c);
+            else if (algo == "Merge Sort")     mergeSort(data, c);
+            else if (algo == "Quick Sort")     quickSort(data, c);
+            else                               heapSort(data, c);
+
+            std::string err;
+            if (!verifyResult(data, ref, err)) {
+                std::cerr << "EDGE-CASE FAIL [" << algo << " / " << name
+                          << "]: " << err << "\n";
+                return false;
+            }
+        }
+    }
+
+    // Confirm verifier catches broken outputs.
+    std::string err;
+    const std::vector<int> ref = {1, 2, 3};
+    if (verifyResult({1, 3, 2}, ref, err) ||
+        verifyResult({1, 2, 2}, ref, err) ||
+        verifyResult({1, 2}, ref, err)) {
+        std::cerr << "VERIFIER SELF-TEST FAIL\n";
+        return false;
+    }
+    return true;
+}
+
 
 double medianOf(std::vector<double> v) {
     std::sort(v.begin(), v.end());
@@ -169,8 +348,17 @@ int main(int argc, char** argv) {
         return 1;
     }
 
+    if (!runVerificationTests()) {
+        std::cerr << "Aborting: pre-benchmark verification failed.\n";
+        return 2;
+    }
+
+    const std::vector<std::string> algos = {
+        "Insertion Sort", "Merge Sort", "Quick Sort", "Heap Sort"
+    };
+
     std::vector<Row> rows;
-    for (const std::string& algo : {"Insertion Sort", "Merge Sort"}) {
+    for (const std::string& algo : algos) {
         for (size_t n : sizes) {
             for (const std::string& type : types) {
                 for (int t = 0; t < kTrials; ++t) {
@@ -181,21 +369,26 @@ int main(int argc, char** argv) {
                     std::sort(reference.begin(), reference.end());  // validation only
                     Counters c;
                     auto start = Clock::now();
-                    if (algo == "Insertion Sort") insertionSort(data, c);
-                    else mergeSort(data, c);
+                    if (algo == "Insertion Sort")      insertionSort(data, c);
+                    else if (algo == "Merge Sort")     mergeSort(data, c);
+                    else if (algo == "Quick Sort")     quickSort(data, c);
+                    else                               heapSort(data, c);
                     auto end = Clock::now();
                     double us = std::chrono::duration<double, std::micro>(end - start).count();
-                    bool ok = isSortedAsc(data) && (data == reference);
+                    std::string err;
+                    bool ok = verifyResult(data, reference, err);
                     rows.push_back({algo, type, n, t + 1, seed, us,
                                     c.comparisons, c.movements, ok});
                     if (!ok) {
                         std::cerr << "CORRECTNESS FAIL: " << algo << " n=" << n
-                                  << " " << type << " trial " << t + 1 << "\n";
-                      }
-                     }
-                 }
-              }
-           }
+                                  << " " << type << " trial " << t + 1
+                                  << " (" << err << ")\n";
+                    }
+                }
+            }
+        }
+    }
+
 
     std::ofstream raw("raw_results.csv");
     raw << "Algorithm,Input Size,Input Type,Trial,Seed,Execution Time (us),"
@@ -212,7 +405,7 @@ int main(int argc, char** argv) {
     std::ofstream sum("summary_results.csv");
     sum << "Algorithm,Input Size,Input Type,Median Time (us),"
            "Median Comparisons,Median Data Movements,Trials,All Correct\n";
-    for (const std::string& algo : {"Insertion Sort", "Merge Sort"}) {
+    for (const std::string& algo : algos) {
         for (size_t n : sizes) {
             for (const std::string& type : types) {
                 std::vector<double> times;
@@ -220,10 +413,12 @@ int main(int argc, char** argv) {
                 bool allOk = true;
                 for (const auto& r : rows) {
                     if (r.algo == algo && r.size == n && r.type == type) {
-                        times.push_back(r.timeUs);
-                        comps.push_back(r.comparisons);
-                        moves.push_back(r.movements);
                         allOk = allOk && r.correct;
+                        if (r.correct) {  // Only include passing runs in medians
+                            times.push_back(r.timeUs);
+                            comps.push_back(r.comparisons);
+                            moves.push_back(r.movements);
+                        }
                     }
                 }
                 if (times.empty()) continue;
@@ -235,6 +430,7 @@ int main(int argc, char** argv) {
         }
     }
     sum.close();
+
 
     size_t fails = 0;
     for (const auto& r : rows) if (!r.correct) ++fails;
