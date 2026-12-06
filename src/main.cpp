@@ -1,6 +1,8 @@
 // CSCI 377 Final Project - Sorting Algorithms Benchmark
 // Student 1 (Daniel Solano): Insertion Sort + Merge Sort
 // Student 2 (Zarif Ahsan): Quick Sort + Heap Sort
+// Student 3 (Crystal): Dataset generation, benchmarking framework,
+// CSV export, and visualizations (graphs)
 // ---------------------------------------------------------------------------
 // Implements all four sorting algorithms with operation counters. 
 // Generates the required datasets, times ONLY the sort with
