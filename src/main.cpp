@@ -9,14 +9,15 @@
 // raw_results.csv + summary_results.csv in the PDF's columns.
 
 // AI acknowledgement (PDF page 12): built with AI assistance for
-// learning concepts and theory and debugging code. I understand this code
+// learning concepts and theory and debugging code. We understand this code
 // and can explain it.
 
 // Counting rules (PDF §5B):
 //   Comparisons: every key comparison between two data values.
 //   Data movements: every element write. Insertion: each shift right = 1,
 //   writing the key into its slot = 1. Merge: each write to the temp
-//   buffer = 1, each copy back = 1. A shift is not a swap; these rules
+//   buffer = 1, each copy back = 1. Quick/Heap: each swap = 2
+//   writes. A shift is not a swap; these rules
 //   are fixed before comparing counts across algorithms.
 
 // Dataset rules (PDF §4): std::mt19937, integers 0..99999, seed recorded
@@ -340,8 +341,7 @@ int main(int argc, char** argv) {
     } else if (mode == "--crossover") {
         // PDF page 6: suggested smaller sizes for the Insertion vs Merge crossover.
         sizes = {10, 20, 50, 75, 150, 250, 350};
-        types = {"random"};  // crossover is investigated on random data; add
-                              // "sorted" here too if the group wants that angle
+        types = {"random"};  // crossover is investigated on random data (PDF page 6)
     } else if (mode == "--full") {
         sizes = {100, 500, 1000, 5000, 10000, 25000};
     } else {
