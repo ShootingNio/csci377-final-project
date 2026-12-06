@@ -1,35 +1,29 @@
-// CSCI 377 Final Project — Student 1: (Daniel Solano) - (Insertion Sort + Merge Sort)
+// CSCI 377 Final Project — Student 1 (Daniel Solano): Insertion Sort + Merge Sort
 // ---------------------------------------------------------------------------
-// What this is: It's the working section for Daniel (Student 1:
-// Insertion Sort, Merge Sort, theoretical analysis). It implements the two
-// sorts with operation counters, generates the PDF-required datasets, times
-// ONLY the sort with std::chrono::steady_clock, verifies correctness against
-// std::sort (validation only — std::sort is never the algorithm evaluated),
-// and writes raw_results.csv + summary_results.csv in the PDF's columns.
+// Implements Insertion Sort and Merge Sort with operation counters.
+// Generates the required datasets, times ONLY the sort with
+// std::chrono::steady_clock, verifies correctness against std::sort
+// (validation only — never the algorithm evaluated), and writes
+// raw_results.csv + summary_results.csv in the PDF's columns.
 //
-// AI acknowledgement (PDF page 12): This section was built with the help of AI assistance
-// for learning/debugging and development of the theoretical analysis. I understand the code and I am able to explain.
-
-// Counting rules (documented, PDF page 5):
-//   - Comparisons: every key comparison between two data values.
-//   - Data movements: every element write. Insertion Sort: each shift of an
-//     element one position right = 1 movement; writing the key into its
-//     final slot = 1 movement. Merge Sort: each write into the temporary
-//     buffer during merge = 1 movement; each copy back to the array = 1.
-//     A shift and a swap are NOT the same operation; these rules are fixed
-//     before comparing counts across algorithms.
-// Dataset rules (PDF page 4): integers via std::mt19937, range 0..99999,
-// documented seed per trial; nearly sorted = ascending array + ~5% random
-// swaps (n/20 swaps). Each algorithm gets its own copy of the same dataset.
+// AI acknowledgement (PDF page 12): built with AI assistance for
+// learning concepts and theory and debugging code. I understand this code
+// and can explain it.
 //
-// Build (same compiler/settings for all algorithms, PDF page 5):
-//   g++ -O2 -std=c++17 -o benchmark src/main.cpp
-// Run:
-//   ./benchmark --quick       // small sizes only, smoke test
-//   ./benchmark --full        // all 6 sizes x 4 arrangements x 5 trials
-//   ./benchmark --crossover   // crossover sizes only (Insertion vs Merge)
-// Output: results/raw_results.csv, results/summary_results.csv
-// (created next to the executable; move them into results/ for the ZIP.)
+// Counting rules (PDF §5B):
+//   Comparisons: every key comparison between two data values.
+//   Data movements: every element write. Insertion: each shift right = 1,
+//   writing the key into its slot = 1. Merge: each write to the temp
+//   buffer = 1, each copy back = 1. A shift is not a swap; these rules
+//   are fixed before comparing counts across algorithms.
+//
+// Dataset rules (PDF §4): std::mt19937, integers 0..99999, seed recorded
+// per trial; nearly sorted = ascending + ~5% random swaps (n/20). Each
+// algorithm gets its own copy of the same dataset.
+//
+// Build: g++ -O2 -std=c++17 -o benchmark src/main.cpp
+// Run:   ./benchmark --quick | --full | --crossover
+// Output: raw_results.csv + summary_results.csv (move into results/)
 
 #include <algorithm>
 #include <chrono>
@@ -197,11 +191,11 @@ int main(int argc, char** argv) {
                     if (!ok) {
                         std::cerr << "CORRECTNESS FAIL: " << algo << " n=" << n
                                   << " " << type << " trial " << t + 1 << "\n";
-                    }
-                }
-            }
-        }
-    }
+                      }
+                     }
+                 }
+              }
+           }
 
     std::ofstream raw("raw_results.csv");
     raw << "Algorithm,Input Size,Input Type,Trial,Seed,Execution Time (us),"
