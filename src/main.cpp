@@ -1,34 +1,30 @@
-// CSCI 377 Final Project - Sorting Algorithms Benchmark
-// Student 1 (Daniel Solano): Insertion Sort + Merge Sort
-// Student 2 (Zarif Ahsan): Quick Sort + Heap Sort
-// Student 3 (Crystal): Dataset generation, benchmarking framework,
-// CSV export, and visualizations (graphs)
-// ---------------------------------------------------------------------------
-// Implements all four sorting algorithms with operation counters. 
-// Generates the required datasets, times ONLY the sort with
-// std::chrono::steady_clock, verifies correctness against std::sort
-// (validation only — never the algorithm evaluated), and writes
-// raw_results.csv + summary_results.csv in the PDF's columns.
+//CSCI 377 Final Project - Sorting Algorithms Benchmark
 
-// AI acknowledgement (PDF page 12): built with AI assistance for
-// learning concepts and theory and debugging code. We understand this code
-// and can explain it.
+// Team:
+// Daniel Solano: Insertion Sort + Merge Sort
+// Zarif Ahsan: Quick Sort + Heap Sort
+// Crystal: Dataset Generation + Benchmarking + graphs 
 
-// Counting rules (PDF §5B):
-//   Comparisons: every key comparison between two data values.
-//   Data movements: every element write. Insertion: each shift right = 1,
-//   writing the key into its slot = 1. Merge: each write to the temp
-//   buffer = 1, each copy back = 1. Quick/Heap: each swap = 2
-//   writes. A shift is not a swap; these rules
-//   are fixed before comparing counts across algorithms.
+// Overview:
+// Implements four sorting algorithms with operation counters.
+// Generates datasets, measures sorting time using
+// std::chrono::steady_clock, verifies correctness using
+// std::sort (validation only), and exports CSV results.
 
-// Dataset rules (PDF §4): std::mt19937, integers 0..99999, seed recorded
-// per trial; nearly sorted = ascending + ~5% random swaps (n/20). Each
-// algorithm gets its own copy of the same dataset.
+// Counting Rules (PDF Section 5B):
+// - Comparisons: Key comparisons between data values.
+// - Movements: Every element write.
+// - Insertion: Each shift and key write = 1.
+// - Merge: Each buffer write and copy-back = 1.
+// - Quick/Heap: Each swap = 2 element writes.
 
-// Build: g++ -O2 -std=c++17 -o benchmark src/main.cpp
-// Run:   ./benchmark --quick | --full | --crossover
-// Output: raw_results.csv + summary_results.csv (move into results/)
+// Dataset Rules (PDF Section 4):
+// - std::mt19937; integers 0-99999.
+// - Seed recorded per trial.
+// - Nearly sorted: ascending + ~5% random swaps.
+// - Each algorithm receives an independent data copy.
+
+// Build and execution instructions: See README.md.
 
 #include <algorithm>
 #include <chrono>
@@ -48,37 +44,38 @@
 using Clock = std::chrono::steady_clock;
 
 struct Counters {
-    long long comparisons = 0;  // key comparisons between data values
-    long long movements = 0;    // element writes (see counting rules above)
+    long long comparisons = 0;  //counts comparisons between values
+    long long movements = 0;    //counts element writes 
 };
 
-// `Insertion Sort`
-// Best Theta(n) on sorted input, worst/average Theta(n^2). Stable, in-place,
-// O(1) auxiliary space. Counts: each comparison a[j] > key; each shift and
-// the final key write are movements.
+//Insertion Sort
+//Best: Theta(n) when the array is already sorted. 
+//worst/average: Theta(n^2). 
+//Stable and in-place with O(1) auxiliary space. 
+//Counts each comparison a[j] > key; each shift and the final key write are movements.
 void insertionSort(std::vector<int>& a, Counters& c) {
     for (size_t i = 1; i < a.size(); ++i) {
         int key = a[i];
         long j = static_cast<long>(i) - 1;
         while (j >= 0) {
-            ++c.comparisons;  // compare a[j] with key
+            ++c.comparisons;  // compare current element with key
             if (a[j] > key) {
-                a[j + 1] = a[j];  // shift right: 1 movement
+                a[j + 1] = a[j];  // move element one position to the right
                 ++c.movements;
                 --j;
             } else {
                 break;
             }
         }
-        a[j + 1] = key;  // final insert: 1 movement
+        a[j + 1] = key;  // insert key into its correct position
         ++c.movements;
     }
 }
 
-// `Merge Sort`
-// Theta(n log n) in all cases. Stable, NOT in-place: Theta(n) auxiliary
-// space for the temporary buffer. Counts: each comparison during merge;
-// each write to temp and each copy-back are movements.
+// Merge Sort
+// Time: Theta(n log n) in all cases. 
+// Stable, NOT in-place with Theta(n) auxiliary space.
+// Counts comparisons during merging and every element write to the temporary buffer and back to the original array.
 void mergeSortRec(std::vector<int>& a, std::vector<int>& tmp,
                   size_t lo, size_t hi, Counters& c) {
     if (hi - lo <= 1) return;
@@ -89,10 +86,12 @@ void mergeSortRec(std::vector<int>& a, std::vector<int>& tmp,
     while (i < mid && j < hi) {
         ++c.comparisons;
         if (a[i] <= a[j]) { tmp[k++] = a[i++]; } else { tmp[k++] = a[j++]; }
-        ++c.movements;  // write into temp buffer
+        ++c.movements;  //count the write to the temporary array
     }
+    // copy the remaining elements into the temporary array
     while (i < mid) { tmp[k++] = a[i++]; ++c.movements; }
     while (j < hi)  { tmp[k++] = a[j++]; ++c.movements; }
+    // copy the merged elemnts back into the original array
     for (size_t t = lo; t < hi; ++t) { a[t] = tmp[t]; ++c.movements; }
 }
 
@@ -105,7 +104,7 @@ inline void countedSwap(int& x, int& y, Counters& c) {
     int tmp = x;
     x = y;
     y = tmp;
-    c.movements += 2;  // 2 array writes (matches Student 1's element-write rule)
+    c.movements += 2;  // count the two element writes 
 }
 
 // `Quick Sort`
@@ -208,7 +207,7 @@ void heapSort(std::vector<int>& a, Counters& c) {
 
 
 // `Dataset generation` (PDF page 4) 
-// Range: integers 0..99999 (documented). Base seed 42; trial t uses seed
+// Range: integers from 0 to 99999. Base seed 42; trial t uses seed
 // 42 + t so every condition is reproducible and the seed is recorded in CSV.
 constexpr int kValueMin = 0;
 constexpr int kValueMax = 99999;
@@ -225,14 +224,14 @@ std::vector<int> makeDataset(const std::string& type, size_t n, uint32_t seed) {
         std::sort(v.begin(), v.end(), std::greater<int>());
     } else if (type == "nearly_sorted") {
         std::sort(v.begin(), v.end());
-        // ~5% of the array size in random swaps (documented method).
+        // make about 5% random swaps to create a nearly sorted dataset 
         size_t swaps = std::max<size_t>(1, n / 20);
         std::uniform_int_distribution<size_t> idx(0, n - 1);
         for (size_t s = 0; s < swaps; ++s) {
             std::swap(v[idx(rng)], v[idx(rng)]);
         }
     }
-    // "random": as generated.
+    // Random input requires no additional changes. 
     return v;
 }
 
